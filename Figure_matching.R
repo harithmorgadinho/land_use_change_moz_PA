@@ -18,6 +18,28 @@ effects_all$pressure <- dplyr::recode(
   built = "c. Built-up expansion"
 )
 
+rosenbaum <- read.csv(
+  "outputs/results/revised_no_replacement_forest_proportion_cell_area_exclusion_exception/rosenbaum_sensitivity/final/rosenbaum_pvalue_bounds_final.csv",
+  stringsAsFactors = FALSE
+)
+
+robust_comparisons <- rosenbaum |>
+  filter(
+    near(Gamma, 2),
+    p_upper_two_sided < 0.05
+  ) |>
+  select(NAME_ENG, analysis) |>
+  inner_join(
+    effects_all |>
+      filter(balance_025) |>
+      select(NAME_ENG, analysis),
+    by = c("NAME_ENG", "analysis")
+  )
+
+
+
+
+
 all_parks <- c(
   "Banhine", "Chimanimani", "Gilé", "Gorongosa", "Limpopo",
   "Magoe", "Maputo", "Marromeu", "Niassa", "Pomene",
@@ -36,7 +58,7 @@ effects_plot <- effects_all |>
     pressure = factor(
       pressure,
       levels = c(
-        "a. Tree-cover loss",
+        "a. Baseline forest loss",
         "b. Cropland expansion",
         "c. Built-up expansion"
       )
@@ -90,6 +112,26 @@ shade_rows <- data.frame(
 library(ggh4x)
 
 
+effects_plot <- effects_plot |>
+  left_join(
+    robust_comparisons |>
+      distinct(NAME_ENG, analysis) |>
+      mutate(robust = TRUE),
+    by = c("NAME_ENG", "analysis")
+  ) |>
+  mutate(
+    robust = coalesce(robust, FALSE),
+    effect_label = paste0(
+      case_when(
+        effect_pp == 0 ~ "0.00",
+        abs(effect_pp) < 0.005 ~ sprintf("%+.2g", effect_pp),
+        TRUE ~ sprintf("%+.2f", effect_pp)
+      ),
+      ifelse(robust, "*", "")
+    )
+  )
+
+
 #Figure 3 bottom ----
 figure_3 <- ggplot(
   effects_plot,
@@ -138,7 +180,7 @@ figure_3 <- ggplot(
     nrow = 1,
     scales = "free_x",
     labeller = as_labeller(c(
-      "a. Tree-cover loss" = "b.",
+      "a. Baseline forest loss" = "b.",
       "b. Cropland expansion" = "d.",
       "c. Built-up expansion" = "f."
     ))
@@ -148,17 +190,19 @@ figure_3 <- ggplot(
       # "a. Tree-cover loss" = "forestgreen",
       # "b. Cropland expansion" = "red3",
       # "c. Built-up expansion" = "grey40"
-      "a. Tree-cover loss" = "#238B45",
+      "a. Baseline forest loss" = "#238B45",
       "b. Cropland expansion" = "#E68A00",
       "c. Built-up expansion" = "#7A3DB8")
   ) +
-  scale_y_discrete(drop = FALSE) +
-  scale_x_continuous(
+  scale_y_discrete(
+    limits = rev(all_parks),
+    drop = FALSE
+  ) +  scale_x_continuous(
     expand = expansion(mult = c(0.18, 0.18))
   ) +
   coord_cartesian(clip = "off") +
   labs(
-    x = "Protection effect (percentage points)",
+    x = "Matched difference (percentage points)",
     y = NULL
   ) +
   theme_classic() +
@@ -179,6 +223,7 @@ figure_3 <- ggplot(
     plot.margin = margin(0, 18, 0, 10)
   )
 
+figure_3
 #Figure 3 top
 
 library(sf)
@@ -239,6 +284,11 @@ effects_final <- read.csv(
   results_file,
   stringsAsFactors = FALSE
 )
+
+effects_final$pressure = gsub(effects_final$pressure,
+     pattern = "a. Baseline forest loss",
+     replacement = 'a. Tree-cover loss')
+
 effects_final$pressure <- dplyr::recode(
   effects_final$analysis,
   tree  = "a. Tree-cover loss",
@@ -348,7 +398,7 @@ moz_map <- st_transform(
 
 # protected-area analysis.
 
-
+load('data/processed/parks_core.Rdata')
 parks_map <- st_transform(
   parks_core,
   4326
@@ -515,7 +565,7 @@ counterfactual_map <- ggplot() +
     data = moz_map,
     fill = NA,
     colour = 'black',
-    linewidth = 0.025
+    linewidth = 0.1
   ) +
 
   facet_wrap(
@@ -538,7 +588,7 @@ counterfactual_map <- ggplot() +
       "Increased\npressure"
     ),
     na.value = "grey65",
-    name = "Protection effect"
+    name = "Matched difference"
   ) +
 
   scale_colour_manual(
@@ -599,7 +649,7 @@ counterfactual_map <- ggplot() +
     fill = guide_colourbar(
       direction = "vertical",
       barheight = unit(3, "cm"),
-      barwidth = unit(0.4, "cm"),
+      barwidth = unit(0.2, "cm"),
       title.position = "left",
       reverse = TRUE,
       title.theme = element_text(
@@ -615,11 +665,12 @@ counterfactual_map <- ggplot() +
       title.theme = element_text(
         angle = 0,
         hjust = 0.5,
-        size = 10
+        size = 9
       ),
       nrow = 3,
       theme = theme(
         legend.key.height = unit(0.35, "cm"),
+        legend.key.width = unit(0.1, "cm"),
         legend.key.spacing.y = unit(0, "cm"),
         legend.text = element_text(
           margin = margin(0, 0, 0, 0)
@@ -687,10 +738,11 @@ final_plot <- ggdraw() +
 ggsave(
   file.path(
     figure_dir,
-    "Figure3_final_nov2v2.png"
+    "Figure3_final_dec3.png"
   ),
   plot = final_plot,
   width = 12,
   height = 10,
   dpi = 600
 )
+

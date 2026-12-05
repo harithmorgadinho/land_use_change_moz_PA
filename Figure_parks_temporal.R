@@ -162,8 +162,8 @@ p_total <- p_total +
     x = list(
       threat == "Tree-cover loss" ~
         scale_x_continuous(
-          limits = c(0, 100000),
-          breaks = c(0, 50000, 100000),
+          limits = c(0, 180000),
+          breaks = c(0, 75000,150000),
           labels = scales::label_comma(),
           expand = expansion(mult = c(0.02, 0.02)),
 
@@ -185,7 +185,7 @@ figure_2 <- p_time +
   )
 
 ggsave(
-  file.path(figure_dir, "Figure2__20oct.png"),
+  file.path(figure_dir, "Figure2_20oct.png"),
   figure_2, width = 9, height = 10, dpi = 600
 )
 
@@ -223,7 +223,7 @@ park13 <- rasterGrob(img, interpolate=TRUE)
 library(grid)
 library(png)
 
-make_icon <- function(filename, opacity = 0.15) {
+make_icon <- function(filename, opacity = 0.4) {
   img <- png::readPNG(filename)
 
   # Ensure the image has an alpha channel
@@ -253,28 +253,63 @@ park12 <- make_icon("Serra da Gorongosa.png")
 park13 <- make_icon("Zinave.png")
 
 
-library(cowplot)
+# library(cowplot)
+# final_plot <- ggdraw() +
+#   draw_plot(figure_2, 0, 0, 1, 1)+
+#   draw_plot(park1, x = 0.08, y = 0.77, width = 0.2, height = 0.2)+
+#   draw_plot(park2, x = 0.3, y = 0.77, width = 0.2, height = 0.2)+
+#   draw_plot(park3, x = 0.55, y = 0.77, width = 0.2, height = 0.2)+
+#   draw_plot(park4, x = 0.78, y = 0.77, width = 0.2, height = 0.2)+
+#   draw_plot(park5, x = 0.08, y = 0.53, width = 0.2, height = 0.2)+
+#   draw_plot(park6, x = 0.32, y = 0.53, width = 0.2, height = 0.2)+
+#   draw_plot(park7, x = 0.55, y = 0.53, width = 0.2, height = 0.2)+
+#   draw_plot(park8, x = 0.785, y = 0.53, width = 0.2, height = 0.2)+
+#   draw_plot(park9, x = 0.08, y = 0.30, width = 0.2, height = 0.2)+
+#   draw_plot(park10, x = 0.3, y = 0.30, width = 0.2, height = 0.2)+
+#   draw_plot(park11, x = 0.55, y = 0.30, width = 0.2, height = 0.2)+
+#   draw_plot(park12, x = 0.8, y = 0.25, width = 0.2, height = 0.2)+
+#   draw_plot(park13, x = 0.08, y = 0.1, width = 0.2, height = 0.2)
+
+size_icon = 0.06
+# final_plot <- ggdraw() +
+#   draw_plot(figure_2, 0, 0, 1, 1)+
+#   draw_plot(park1, x = 0.08, y = 0.77, width = size_icon, height = size_icon)+
+#   draw_plot(park2, x = 0.3, y = 0.77, width = size_icon, height = size_icon)+
+#   draw_plot(park3, x = 0.55, y = 0.77, width = size_icon, height = size_icon)+
+#   draw_plot(park4, x = 0.78, y = 0.77, width = size_icon, height = size_icon)+
+#   draw_plot(park5, x = 0.08, y = 0.53, width = size_icon, height = size_icon)+
+#   draw_plot(park6, x = 0.32, y = 0.53, width = size_icon, height = size_icon)+
+#   draw_plot(park7, x = 0.55, y = 0.53, width = size_icon, height = size_icon)+
+#   draw_plot(park8, x = 0.785, y = 0.53, width = size_icon, height = size_icon)+
+#   draw_plot(park9, x = 0.08, y = 0.30, width = size_icon, height = size_icon)+
+#   draw_plot(park10, x = 0.3, y = 0.30, width = size_icon, height = size_icon)+
+#   draw_plot(park11, x = 0.55, y = 0.30, width = size_icon, height = size_icon)+
+#   draw_plot(park12, x = 0.8, y = 0.25, width = size_icon, height = size_icon)+
+#   draw_plot(park13, x = 0.08, y = 0.1, width = size_icon, height = size_icon)
+
+
+
 final_plot <- ggdraw() +
   draw_plot(figure_2, 0, 0, 1, 1)+
-  draw_plot(park1, x = 0.08, y = 0.77, width = 0.2, height = 0.2)+
-  draw_plot(park2, x = 0.3, y = 0.77, width = 0.2, height = 0.2)+
-  draw_plot(park3, x = 0.55, y = 0.77, width = 0.2, height = 0.2)+
-  draw_plot(park4, x = 0.78, y = 0.77, width = 0.2, height = 0.2)+
-  draw_plot(park5, x = 0.08, y = 0.53, width = 0.2, height = 0.2)+
-  draw_plot(park6, x = 0.32, y = 0.53, width = 0.2, height = 0.2)+
-  draw_plot(park7, x = 0.55, y = 0.53, width = 0.2, height = 0.2)+
-  draw_plot(park8, x = 0.785, y = 0.53, width = 0.2, height = 0.2)+
-  draw_plot(park9, x = 0.08, y = 0.30, width = 0.2, height = 0.2)+
-  draw_plot(park10, x = 0.3, y = 0.30, width = 0.2, height = 0.2)+
-  draw_plot(park11, x = 0.55, y = 0.30, width = 0.2, height = 0.2)+
-  draw_plot(park12, x = 0.8, y = 0.25, width = 0.2, height = 0.2)+
-  draw_plot(park13, x = 0.08, y = 0.1, width = 0.2, height = 0.2)
+  draw_plot(park1, x = 0.08, y = 0.9, width = size_icon, height = size_icon)+
+  draw_plot(park2, x = 0.32, y = 0.9, width = size_icon, height = size_icon)+
+  draw_plot(park3, x = 0.55, y = 0.9, width = size_icon, height = size_icon)+
+  draw_plot(park4, x = 0.785, y = 0.9, width = size_icon, height = size_icon)+
+  draw_plot(park5, x = 0.079, y = 0.67, width = size_icon, height = size_icon)+
+  draw_plot(park6, x = 0.32, y = 0.67, width = size_icon, height = size_icon)+
+  draw_plot(park7, x = 0.55, y = 0.67, width = size_icon, height = size_icon)+
+  draw_plot(park8, x = 0.785, y = 0.67, width = size_icon, height = size_icon)+
+  draw_plot(park9, x = 0.081, y = 0.445, width = size_icon, height = size_icon)+
+  draw_plot(park10, x = 0.32, y = 0.445, width = size_icon, height = size_icon)+
+  draw_plot(park11, x = 0.56, y = 0.445, width = size_icon, height = size_icon)+
+  draw_plot(park12, x = 0.785, y = 0.42, width = size_icon+0.02, height = size_icon+0.02)+
+  draw_plot(park13, x = 0.083, y = 0.22, width = size_icon, height = size_icon)
 
 
 
 
 #final_plot
 
-ggsave(plot = final_plot,filename = file.path(figure_dir, 'figure2_icons_4Nov.png'),width = 9,height = 10,dpi = 600)
+ggsave(plot = final_plot,filename = file.path(figure_dir, 'figure2_icons_2DEC.png'),width = 9,height = 10,dpi = 600)
 
 
